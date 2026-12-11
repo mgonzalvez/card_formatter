@@ -21,12 +21,15 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=20261211" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="app-header">
     <div class="header-inner">
-      <a class="brand" href="#" aria-label="Card Formatter home">
+      <div class="brand">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <rect x="5" y="3" width="12" height="16" rx="3" />
@@ -36,9 +39,9 @@
         </span>
         <span class="brand-copy">
           <strong>Card Formatter</strong>
-          <span>Print-ready cards, beautifully simple</span>
+          <span>Print-ready cards, precisely aligned</span>
         </span>
-      </a>
+      </div>
 
       <div class="header-actions">
         <details class="related-sites-menu">
@@ -81,13 +84,23 @@
     </div>
   </header>
 
-  <main class="app-main">
-    <section class="welcome-card">
-      <div class="welcome-copy">
-        <span class="eyebrow">Print · cut · play</span>
-        <h1>From card images to formatted print-and-play PDF</h1>
-        <p>Arrange fronts and backs, preview every sheet, and export accurately aligned cards in a few thoughtful steps.</p>
+  <main class="app-main" id="main-content">
+    <section class="intro" aria-label="Overview and live summary">
+      <div class="intro-copy">
+        <h1>Card images in, print-ready PDFs out</h1>
+        <p>Arrange fronts and backs, preview every sheet, and export accurately aligned cards. Your images never leave this device.</p>
       </div>
+      <svg class="intro-figure" viewBox="0 0 248 200" role="img" aria-label="Diagram: a portrait sheet divided by a dashed three-by-three card grid with corner crosshairs, and one finished card pulled out to the right">
+        <!-- Presentation attributes are light-theme fallbacks; styles.css overrides them. Without them a stale/missing stylesheet leaves SVG shapes at their default black fill. -->
+        <g class="fig-crop" fill="none" stroke="#737d8e" stroke-width="1.1">
+          <path d="M34 14v-8M24 24h-8M166 14v-8M176 24h8M34 186v8M24 176h-8M166 186v8M176 176h8" />
+        </g>
+        <rect class="fig-sheet" x="34" y="24" width="132" height="152" rx="3" fill="#ffffff" stroke="#cdd4e0" stroke-width="1.4" />
+        <path class="fig-grid" fill="none" stroke="#2456b8" stroke-width="1.1" stroke-dasharray="5 4" opacity="0.5" d="M78 24v152M122 24v152M34 75h132M34 125h132" />
+        <path class="fig-marks" fill="none" stroke="#4f596a" stroke-width="1.2" opacity="0.8" d="M78 75h-8M78 75v-8M122 75h8M122 75v-8M78 125h-8M78 125v8M122 125h8M122 125v8" />
+        <path class="fig-cut" fill="none" stroke="#737d8e" stroke-width="1.1" stroke-dasharray="3 3" d="M166 100h24" />
+        <rect class="fig-card" x="190" y="71" width="42" height="58" rx="4" fill="#edf1fa" stroke="#2456b8" stroke-width="1.5" stroke-dasharray="4 3" />
+      </svg>
       <div class="summary-grid" aria-label="Current project summary">
         <div class="summary-item">
           <span class="stat" id="summaryLabel1">Layout</span>
@@ -392,9 +405,9 @@
           </div>
 
           <div class="preview-shell">
-            <canvas id="previewCanvas" width="900" height="650"></canvas>
+            <canvas id="previewCanvas" width="900" height="650" role="img" aria-label="Live preview of the formatted card sheet"></canvas>
           </div>
-          <div class="preview-meta" id="previewMeta">Preview updates automatically.</div>
+          <div class="preview-meta" id="previewMeta" aria-live="polite">Preview updates automatically.</div>
           <div class="pairing-editor" id="pairingEditor" hidden>
             <div class="pairing-editor-header">
               <strong>Back pairing editor</strong>
@@ -425,7 +438,7 @@
           <p class="helper" id="backAssignHelper">Upload multiple card backs to enable individual assignments.</p>
           <div class="thumb-grid" id="frontThumbs"></div>
           <div class="thumb-grid" id="backThumbs"></div>
-          <div class="helper" id="thumbMeta">Upload images to see thumbnails.</div>
+          <div class="helper" id="thumbMeta" aria-live="polite">Upload images to see thumbnails.</div>
         </section>
 
         <section class="card export-section">
@@ -433,7 +446,7 @@
             <span class="step-number">6</span>
             <div>
               <h2 id="exportHeading">Export</h2>
-              <div class="status" id="status">Waiting for files…</div>
+              <div class="status" id="status" role="status">Waiting for files…</div>
             </div>
           </div>
           <button id="generateBtn" class="button button-primary" type="button">

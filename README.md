@@ -92,6 +92,7 @@ For duplex layouts, the app derives horizontal or vertical back mirroring from t
 - `tests/` — Layout and DOM contract tests
 
 ## Changelog
+- Adopted the Gonzhome PnP Design Standard (2026-12-11): canonical denim-blue token block (light + dark), opaque surfaces with blur removed below the header, tightened radii (12/9/8/7 px), flat fills replacing all gradients, mono readouts for step numbers/stat values/page indicators, marketing hero replaced with a compact intro band + domain diagram (crop marks, dashed grid, crosshairs), hover-lift removed, upload zones switched to dashed accent-mixed cut-line borders with visually-hidden focusable inputs, accessibility baseline added (skip link, `role="status"`, aria-live readouts, canvas label, forced-colors focus fallback, `touch-action: manipulation`, safe-area insets), stylesheet link versioned (`styles.css?v=20261211`) with CDN preconnects.
 - Added back pairing editor: visual per-card front-back preview with reassignment dropdowns and rotation controls (0°/90°/180°/270°), visible only when multiple backs are uploaded.
 - Added unit-aware Custom card dimensions with strict safe-margin layout, automatic portrait/landscape selection, optional card rotation, and session-only state.
 - Unified preview, Auto-layout, suggestions, duplex mirroring, and PDF export around the same calculated layout.
