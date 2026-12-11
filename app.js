@@ -34,6 +34,7 @@ const nudgeToggle = document.getElementById("nudgeToggle");
 const nudgeControls = document.getElementById("nudgeControls");
 const nudgeXInput = document.getElementById("nudgeX");
 const nudgeYInput = document.getElementById("nudgeY");
+const flipBacksToggle = document.getElementById("flipBacksToggle");
 const themeToggle = document.getElementById("themeToggle");
 const resetNudgeBtn = document.getElementById("resetNudgeBtn");
 const unitToggle = document.getElementById("unitToggle");
@@ -115,6 +116,7 @@ function savePreset() {
       nudgeEnabled: nudgeToggle.checked,
       nudgeX: nudgeXInput.value,
       nudgeY: nudgeYInput.value,
+      flipBacksEnabled: flipBacksToggle.checked,
       previewBack: previewBackToggle.checked,
     };
     localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(preset));
@@ -145,6 +147,7 @@ function restorePreset() {
       nudgeXInput.value = preset.nudgeX || "0";
       nudgeYInput.value = preset.nudgeY || "0";
     }
+    if (preset.flipBacksEnabled) flipBacksToggle.checked = true;
     previewBackToggle.checked = preset.previewBack || false;
     return true;
   } catch (error) {
@@ -850,6 +853,18 @@ function drawImageFit(page, image, box) {
 
 
 function drawImageFitRotated(page, image, box, rotationDeg) {
+  if (rotationDeg === 180) {
+    // pdf-lib rotates around the placement's bottom-left corner, so a
+    // 180°-rotated image is anchored at the box's top-right (no dimension swap).
+    page.drawImage(image, {
+      x: box.x + box.width,
+      y: box.y + box.height,
+      width: box.width,
+      height: box.height,
+      rotate: degrees(180),
+    });
+    return;
+  }
   let x = box.x;
   let y = box.y;
   if (rotationDeg === 90) {
@@ -975,7 +990,13 @@ function normalizeAssignments(frontCount, backCount) {
   }
   if (backCount === 1) {
     backAssignments = Array(frontCount).fill(0);
-    backRotations = Array(frontCount).fill(0);
+    const singleBackRotations = Array(frontCount).fill(0);
+    backRotations.forEach((value, index) => {
+      if (index < frontCount) {
+        singleBackRotations[index] = value;
+      }
+    });
+    backRotations = singleBackRotations;
     return;
   }
   if (backAssignments.length !== frontCount) {
@@ -985,13 +1006,25 @@ function normalizeAssignments(frontCount, backCount) {
         next[index] = Math.min(value, backCount - 1);
       }
     });
+    const nextRotations = Array(frontCount).fill(0);
+    backRotations.forEach((value, index) => {
+      if (index < frontCount) {
+        nextRotations[index] = value;
+      }
+    });
     backAssignments = next;
-    backRotations = Array(frontCount).fill(0);
+    backRotations = nextRotations;
     return;
   }
   backAssignments = backAssignments.map((value) => Math.min(value, backCount - 1));
   if (backRotations.length !== frontCount) {
-    backRotations = Array(frontCount).fill(0);
+    const nextRotations = Array(frontCount).fill(0);
+    backRotations.forEach((value, index) => {
+      if (index < frontCount) {
+        nextRotations[index] = value;
+      }
+    });
+    backRotations = nextRotations;
   }
 }
 
@@ -1421,8 +1454,8 @@ async function renderPreview() {
   const positions = getPositions(layoutConfig, pageSize.w, pageSize.h, cardSize.w, cardSize.h, layoutSelect.value);
   const flipAxis = getDuplexFlipAxis(layoutSelect.value, orientation);
   const backPositions = getMirroredPositions(positions, pageSize.w, pageSize.h, flipAxis);
-  const crosshairLength = Number(crosshairLengthInput.value || 50);
-  const crosshairStroke = Number(crosshairStrokeInput.value || 3);
+  const crosshairLength = Number(crosshairLengthInput.value || 20);
+  const crosshairStroke = Number(crosshairStrokeInput.value || 1);
   const backFiles = getBackFiles();
   const backCount = backFiles.length;
   normalizeAssignments(frontFiles.length, backCount);
@@ -1692,8 +1725,9 @@ async function renderPreview() {
 
     const img = cardImages[index];
     if (img) {
-      const backRot = previewBack ? getBackRotation(pageStart + index) : 0;
-      const rot = cardRotation ? 90 : backRot;
+      const flipOffset = previewBack && flipBacksToggle.checked ? 180 : 0;
+      const backRot = previewBack ? getBackRotation(pageStart + index) + flipOffset : 0;
+      const rot = (cardRotation ? 90 : backRot) % 360;
       drawPreviewImage(ctx, img, x, y, w, h, rot);
     } else {
       ctx.fillStyle = "#f3ebe0";
@@ -1747,6 +1781,22 @@ function drawPreviewImage(ctx, img, x, y, w, h, rotationDeg = 0) {
     ctx.save();
     ctx.translate(x + w, y);
     ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, 0, 0, h, w);
+    ctx.restore();
+    return;
+  }
+  if (rotationDeg === 180) {
+    ctx.save();
+    ctx.translate(x + w, y + h);
+    ctx.rotate(Math.PI);
+    ctx.drawImage(img, 0, 0, w, h);
+    ctx.restore();
+    return;
+  }
+  if (rotationDeg === 270) {
+    ctx.save();
+    ctx.translate(x, y + h);
+    ctx.rotate(-Math.PI / 2);
     ctx.drawImage(img, 0, 0, h, w);
     ctx.restore();
     return;
@@ -1835,8 +1885,8 @@ async function generatePdf() {
   const positions = getPositions(layoutConfig, pageSize.w, pageSize.h, cardSize.w, cardSize.h, layoutKey);
   const flipAxis = getDuplexFlipAxis(layoutKey, orientation);
   const backPositions = getMirroredPositions(positions, pageSize.w, pageSize.h, flipAxis);
-  const crosshairLength = Number(crosshairLengthInput.value || 50);
-  const crosshairStroke = Number(crosshairStrokeInput.value || 3);
+  const crosshairLength = Number(crosshairLengthInput.value || 20);
+  const crosshairStroke = Number(crosshairStrokeInput.value || 1);
   const duplex = backCount > 0 && !isGutterfold(layoutKey);
 
   const frontEmbeds = [];
@@ -1940,17 +1990,12 @@ async function generatePdf() {
           y: box.y + nudgeYPts,
         };
         if (backEmbed) {
-          const backRot = getBackRotation(globalIndex);
-          if (cardRotation) {
-            drawImageFitRotated(backPage, backEmbed, nudgedBox, 90);
-          } else if (backRot === 90) {
-            drawImageFitRotated(backPage, backEmbed, nudgedBox, 90);
-          } else if (backRot === 180) {
-            drawImageFitRotated(backPage, backEmbed, nudgedBox, 180);
-          } else if (backRot === 270) {
-            drawImageFitRotated(backPage, backEmbed, nudgedBox, 270);
-          } else {
+          const flipOffset = flipBacksToggle.checked ? 180 : 0;
+          const backRot = ((cardRotation ? 90 : getBackRotation(globalIndex)) + flipOffset) % 360;
+          if (backRot === 0) {
             drawImageFit(backPage, backEmbed, nudgedBox);
+          } else {
+            drawImageFitRotated(backPage, backEmbed, nudgedBox, backRot);
           }
         }
         if (shouldDrawCornerGuides("back", { duplex })) {
@@ -2106,6 +2151,10 @@ function updateLayoutUi() {
     nudgeToggle.checked = false;
     nudgeControls.style.display = "none";
   }
+  flipBacksToggle.disabled = !duplexLayouts || !hasBacks;
+  if (!duplexLayouts || !hasBacks) {
+    flipBacksToggle.checked = false;
+  }
   updateNudgeUi();
 
   cornerGuideModeWrap.style.display = duplexOutput ? "flex" : "none";
@@ -2243,6 +2292,10 @@ nudgeToggle.addEventListener("change", () => {
   renderPreview().catch((error) => console.error(error));
 });
 
+flipBacksToggle.addEventListener("change", () => {
+  renderPreview().catch((error) => console.error(error));
+});
+
 previewPrev.addEventListener("click", () => {
   currentPreviewPage = Math.max(0, currentPreviewPage - 1);
   renderPreview().catch((error) => console.error(error));
@@ -2307,6 +2360,7 @@ function wirePresetAutoSave() {
     nudgeToggle,
     nudgeXInput,
     nudgeYInput,
+    flipBacksToggle,
     previewBackToggle,
   ];
   settingsInputs.forEach((input) => {
@@ -2333,6 +2387,7 @@ resetPresetBtn.addEventListener("click", () => {
   nudgeToggle.checked = false;
   nudgeXInput.value = "0";
   nudgeYInput.value = "0";
+  flipBacksToggle.checked = false;
   previewBackToggle.checked = false;
   currentPreviewPage = 0;
   updateLayoutUi();

@@ -40,7 +40,8 @@ A static, browser-based utility for turning card images into print-ready PDFs wi
 - Adaptive layout summary panel and format-aware export header.
 - Safe-print guardrails: hard block export if layout exceeds safe margins, with clickable suggestions for one-click switching.
 - Output filenames include the resolved grid (for example, `card-output-grid4x4.pdf`).
-- Optional **Back Nudge** (mm) to compensate for duplex printer drift, with preview indicator and reset-to-zero control.
+- Optional **Back Nudge** (mm) to compensate for duplex printer drift, with preview indicator and reset-to-zero control
+- Optional **Flip backs 180°** toggle (duplex layouts with backs) — rotates each back half a turn inside its box when backs print upside down; composes with per-card back rotations and Back Nudge.
 - System-aware Light/Dark theme toggle with saved preference.
 - Compact Related Sites menu for the wider PnP tool ecosystem.
 - Footer includes copyright notice and Ko-fi support link.
@@ -75,6 +76,12 @@ For duplex layouts, the app derives horizontal or vertical back mirroring from t
 - Positive X moves right. Positive Y moves up.
 - Applied to all backs on export (printer-specific).
 
+## Flip Backs 180° (Optional)
+- Enable when duplex backs come out upside down after printing.
+- Rotates **each back** half a turn inside its card box — positions and front/back alignment are unchanged, so this cannot break the single-back long-edge case that already works.
+- Available on duplex layouts (Traditional grid, Buttonshy) with at least one back uploaded; gutterfold never uses it.
+- Composes with per-card rotation from the pairing editor and with Back Nudge; the setting persists with your saved preset.
+
 ## Usage
 1. Open `index.html` in a browser.
 2. Upload front images and optional back images.
@@ -92,7 +99,8 @@ For duplex layouts, the app derives horizontal or vertical back mirroring from t
 - `tests/` — Layout and DOM contract tests
 
 ## Changelog
-- Adopted the Gonzhome PnP Design Standard (2026-12-11): canonical denim-blue token block (light + dark), opaque surfaces with blur removed below the header, tightened radii (12/9/8/7 px), flat fills replacing all gradients, mono readouts for step numbers/stat values/page indicators, marketing hero replaced with a compact intro band + domain diagram (crop marks, dashed grid, crosshairs), hover-lift removed, upload zones switched to dashed accent-mixed cut-line borders with visually-hidden focusable inputs, accessibility baseline added (skip link, `role="status"`, aria-live readouts, canvas label, forced-colors focus fallback, `touch-action: manipulation`, safe-area insets), stylesheet link versioned (`styles.css?v=20261211`) with CDN preconnects.
+- Added **Flip backs 180°** toggle (closes the August 2026 feedback plan): rotates each duplex back half a turn inside its box, gated like Back Nudge, persisted with presets. Fixed two latent rotation bugs found along the way: `drawImageFitRotated()` was missing its 180° branch (pairing-editor 180° rotations exported with a wrong anchor) and `drawPreviewImage()` ignored 180°/270° back rotations. Back rotations now survive front/back count changes (B4), and crosshair fallback defaults match the HTML inputs in both preview and PDF paths (B1).
+- Adopted the Gonzhome PnP Design Standard (2026-12-11): canonical denim-blue token block (light + dark), opaque surfaces with blur removed below the header, tightened radii (12/9/8/7 px), flat fills replacing all gradients, mono readouts for step numbers/stat values/page indicators, marketing hero replaced with a compact intro band + domain diagram (crop marks, dashed grid, crosshairs), hover-lift removed, upload zones switched to dashed accent-mixed cut-line borders with visually-hidden focusable inputs, accessibility baseline added (skip link, `role="status"`, aria-live readouts, canvas label, forced-colors focus fallback, `touch-action: manipulation`, safe-area insets), stylesheet link versioned (`styles.css?v=YYYYMMDD`) with CDN preconnects.
 - Added back pairing editor: visual per-card front-back preview with reassignment dropdowns and rotation controls (0°/90°/180°/270°), visible only when multiple backs are uploaded.
 - Added unit-aware Custom card dimensions with strict safe-margin layout, automatic portrait/landscape selection, optional card rotation, and session-only state.
 - Unified preview, Auto-layout, suggestions, duplex mirroring, and PDF export around the same calculated layout.

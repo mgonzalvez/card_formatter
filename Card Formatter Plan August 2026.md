@@ -1,13 +1,16 @@
 # Card Formatter — Implementation Plan (August 2026 Feedback)
 
-Status: **Partially implemented.** Companion to `Card Formatter Feedback August 2026.md`.
+Status: **Complete.** Companion to `Card Formatter Feedback August 2026.md`.
+
+## Implemented (2026-12-11)
+- **Item 2 — Back Orientation: "Flip backs 180°" Toggle** — implemented as spec'd, in the Back nudge section as a second toggle row. Also fixed two latent rotation bugs found while implementing: `drawImageFitRotated()` had no 180° branch (the pairing editor's 180° rotation was mis-placed in PDF exports — wrong anchor and swapped dimensions), and `drawPreviewImage()` only handled 90° (180°/270° back rotations were ignored in preview). Both now handle the full 0/90/180/270 range, with `% 360` normalization when the global flip composes with per-card rotations or `cardRotation`. The toggle persists with the F1 preset, resets with "Reset to defaults", and is gated exactly like the nudge toggle (duplex layouts with backs uploaded). Gutterfold untouched. Bundled with this work: BUGS.md B1 (crosshair fallbacks) and B4 (rotations preserved across assignment normalization).
 
 ## Implemented (2026-09-05)
 - **Item 1 — Back Assignment: Labeled Backs + Drag-and-Drop** — fully implemented. Numbered `Back N` badges on back thumbnails, drag-and-drop assignment onto front thumbnails, `is-dropping` visual feedback.
 - **Back pairing editor** — new feature added on top of the plan: when multiple backs are uploaded, a "Edit back pairs" toggle opens a visual editor panel below the canvas showing each card with its front thumbnail, assigned back thumbnail, back assignment dropdown, and rotation buttons (0°/90°/180°/270°). Canvas preview shows `Back N` badges per card while the editor is open. Per-card back rotations are respected in both preview and PDF export.
 
 ## Remaining
-- **Item 2 — Back Orientation: "Flip backs 180°" Toggle** — still planned. The back pairing editor provides per-card rotation (0/90/180/270) which covers this use case, but a global toggle is not yet implemented.
+- Nothing — all feedback items implemented.
 
 ## Feedback Summary
 
