@@ -404,8 +404,23 @@ html[data-theme="dark"] .fig-sheet {
   stroke: #2a3040;
 }
 
+html[data-theme="dark"] .fig-card-back {
+  fill: #1c202a;
+  stroke: #2a3040;
+}
+
 html[data-theme="dark"] .fig-card {
   fill: #1c2436;
+}
+
+html[data-theme="dark"] .fig-grid,
+html[data-theme="dark"] .fig-card {
+  stroke: #8fb0ef;
+}
+
+html[data-theme="dark"] .fig-crop,
+html[data-theme="dark"] .fig-arrow {
+  stroke: #8e98a8;
 }
 
 html[data-theme="dark"] .fig-marks {
